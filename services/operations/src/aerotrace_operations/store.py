@@ -10,7 +10,7 @@ from uuid import uuid4
 
 from dotenv import dotenv_values
 from fastapi import Depends, Request
-from pydantic import BaseModel, ConfigDict, StringConstraints
+from pydantic import BaseModel, ConfigDict, Field, StringConstraints
 from sqlalchemy import Index, UniqueConstraint, select
 from sqlalchemy.engine import make_url
 from sqlalchemy.exc import IntegrityError
@@ -36,6 +36,8 @@ class Input(BaseModel):
 
 class Settings(ServiceSettings):
     service_name: str = "operations"
+    operations_db_pool_size: int = Field(default=2, ge=1, le=100)
+    operations_db_max_overflow: int = Field(default=1, ge=0, le=100)
     storage_backend: Literal["local", "minio"] = "local"
     llm_base_url: str = ""
     llm_api_key: str = ""
@@ -95,8 +97,8 @@ class Database:
             update={
                 "database_url": database_url(domain),
                 "service_name": domain,
-                "db_pool_size": 3,
-                "db_max_overflow": 4,
+                "db_pool_size": settings.operations_db_pool_size,
+                "db_max_overflow": settings.operations_db_max_overflow,
             }
         )
         self.engine = build_engine(self.settings)

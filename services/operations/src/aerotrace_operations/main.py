@@ -1,15 +1,19 @@
 """Local multi-domain host. Repositories and publishers use independent database pools."""
 
 import asyncio
+import logging
 from collections.abc import AsyncIterator
 from contextlib import asynccontextmanager
 
 import httpx
-from fastapi import APIRouter, Depends, FastAPI, Query
+from fastapi import APIRouter, Depends, FastAPI, Query, Request
+from fastapi.responses import JSONResponse
+from sqlalchemy.exc import OperationalError
+from sqlalchemy.exc import TimeoutError as PoolTimeoutError
 
 from aerotrace_events import Domain, topic_for
 from aerotrace_shared.db import ping_database
-from aerotrace_shared.errors import NotFoundError, register_exception_handlers
+from aerotrace_shared.errors import NotFoundError, build_error_body, register_exception_handlers
 from aerotrace_shared.health import install_health
 from aerotrace_shared.kafka import EventConsumer, KafkaProducer
 from aerotrace_shared.logging import configure_logging
@@ -77,6 +81,19 @@ app.state.authenticator = TokenAuthenticator(
     issuer=settings.jwt_issuer, audience=settings.jwt_audience, jwks_url=settings.gateway_jwks_url
 )
 register_exception_handlers(app)
+
+
+@app.exception_handler(OperationalError)
+@app.exception_handler(PoolTimeoutError)
+async def database_unavailable(_: Request, exc: Exception) -> JSONResponse:
+    logging.getLogger("operations.database").warning("Database unavailable: %s", type(exc).__name__)
+    return JSONResponse(
+        status_code=503,
+        content=build_error_body("SERVICE_UNAVAILABLE", "Database temporarily unavailable"),
+        headers={"Retry-After": "2"},
+    )
+
+
 routes = APIRouter(prefix="/api/v1", dependencies=[Depends(authorize)])
 for module in (flight, telemetry, analytics, reports, quality, production, simulator, evidence):
     routes.include_router(module.router)

@@ -23,3 +23,9 @@ Use the synthetic engineering workflow to decide whether to advance to a supervi
 | Operator acceptance | A test engineer and an independent reviewer complete the workflow and recover the evidence without developer assistance. Record elapsed time and failure points. |
 
 Synthetic evaluation exercises the workflow. Approval for real data and QA use requires evidence for all applicable decision gates.
+
+## Local parser and capacity checks
+
+- DataFlash, ULog, CSV and JSON synthetic fixtures passed in a network-disabled, read-only Linux container with temporary storage. Windows parser tests also exercised timeout and recovery. The backend image built successfully and ran the packaged parser under the same read-only and network-disabled container restrictions.
+- A Windows development check submitted five concurrent synthetic logs of 500 samples each and made 32 analytics reads over 35.66 seconds. All logs reached analytics after 4.38 seconds, read p95 was 125 ms, and there were zero HTTP errors. The earlier attempt hit PostgreSQL's connection ceiling while superseded preview workers were still connected. Their pools were retired and Operations now defaults to a smaller per-replica connection budget.
+- These are development measurements. The production load and recovery gates still require the target replica count, representative inputs, sustained traffic and a verified shared object store. The local optional MinIO image pull was denied.

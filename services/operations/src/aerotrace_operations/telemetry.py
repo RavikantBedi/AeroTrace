@@ -1,14 +1,12 @@
 """Strict bounded log ingest and normalized time series."""
 
 import asyncio
-import csv
 import hashlib
-import io
 import json
-import math
+import os
+import sys
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from typing import Any
 from uuid import UUID
 
 from fastapi import APIRouter, Query, Request
@@ -19,121 +17,38 @@ from aerotrace_shared.errors import BadRequestError, ConflictError, PayloadTooLa
 
 from . import storage
 from .store import Actor, Data, Record, db, settings
+from .telemetry_parser import MAX_BYTES
 
 router = APIRouter()
-MAX_BYTES = 8 * 1024 * 1024
-MAX_ROWS = 50000
-FIELDS = {
-    "seconds",
-    "altitude",
-    "speed",
-    "battery",
-    "gps",
-    "vibration",
-    "roll",
-    "pitch",
-    "yaw",
-    "lat",
-    "lon",
-    "position_error",
-    "link",
-    "climb",
-}
 
 
-def normalize(rows: Any) -> list[Data]:
-    result: list[Data] = []
-    for raw in rows:
-        if len(result) >= MAX_ROWS or not isinstance(raw, dict) or set(raw) - FIELDS:
-            raise ValueError("Unknown columns or sample limit exceeded")
-        point = {k: float(v) for k, v in raw.items() if v is not None and v != ""}
-        if len(point) < 2 or not all(math.isfinite(x) for x in point.values()):
-            raise ValueError("Expected finite measurements")
-        if point.get("seconds", -1) < 0 or (result and point["seconds"] <= result[-1]["seconds"]):
-            raise ValueError("Elapsed seconds must increase")
-        if abs(point.get("lat", 0)) > 90 or abs(point.get("lon", 0)) > 180:
-            raise ValueError("Invalid coordinates")
-        result.append(point)
-    if len(result) < 2:
-        raise ValueError("At least two samples required")
-    return result
-
-
-def binary_rows(raw: bytes, suffix: str) -> list[Data]:
-    points: dict[int, Data] = {}
-    if suffix == "ulg":
-        from pyulog import ULog
-
-        log = ULog(
-            io.BytesIO(raw), ["vehicle_local_position", "battery_status", "vehicle_global_position", "sensor_gps"]
+async def parse_isolated(raw: bytes, suffix: str, deadline_seconds: float = 20) -> list[Data]:
+    parser = Path(__file__).with_name("telemetry_parser.py").resolve()
+    env = {key: os.environ[key] for key in ("SYSTEMROOT", "WINDIR") if key in os.environ}
+    env["OPENBLAS_NUM_THREADS"] = "1"
+    with TemporaryDirectory(prefix="aerotrace-parser-") as directory:
+        env.update(TMP=directory, TEMP=directory, TMPDIR=directory)
+        process = await asyncio.create_subprocess_exec(
+            sys.executable, "-I", str(parser), suffix,
+            stdin=asyncio.subprocess.PIPE, stdout=asyncio.subprocess.PIPE,
+            stderr=asyncio.subprocess.DEVNULL, env=env, cwd=directory,
         )
-        if log.file_corruption:
-            raise ValueError("Corrupt ULog")
-        for dataset in log.data_list:
-            fields = dataset.data
-            for i, stamp in enumerate(fields["timestamp"]):
-                point = points.setdefault(int(stamp), {})
-                for source, target in (
-                    ("alt", "altitude"),
-                    ("lat", "lat"),
-                    ("lon", "lon"),
-                    ("voltage_v", "battery"),
-                    ("satellites_used", "gps"),
-                ):
-                    if source in fields:
-                        point[target] = float(fields[source][i])
-                if "z" in fields:
-                    point["altitude"] = -float(fields["z"][i])
-                if "vx" in fields and "vy" in fields:
-                    point["speed"] = math.hypot(fields["vx"][i], fields["vy"][i])
-    else:
-        from pymavlink.DFReader import DFReader_binary
-
-        with TemporaryDirectory() as folder:
-            path = Path(folder) / "log.bin"
-            path.write_bytes(raw)
-            reader = DFReader_binary(str(path))
-            try:
-                while (msg := reader.recv_msg()) is not None:
-                    if msg.get_type() not in {"GPS", "BAT", "ATT", "VIBE", "BARO"} or not hasattr(msg, "TimeUS"):
-                        continue
-                    point = points.setdefault(int(msg.TimeUS), {})
-                    for source, target in (
-                        ("Alt", "altitude"),
-                        ("Spd", "speed"),
-                        ("NSats", "gps"),
-                        ("Lat", "lat"),
-                        ("Lng", "lon"),
-                        ("Volt", "battery"),
-                        ("VibeX", "vibration"),
-                        ("Roll", "roll"),
-                        ("Pitch", "pitch"),
-                        ("Yaw", "yaw"),
-                    ):
-                        if hasattr(msg, source):
-                            point[target] = float(getattr(msg, source))
-                    if len(points) > MAX_ROWS:
-                        raise ValueError("Sample limit exceeded")
-            finally:
-                reader.close()
-    first = min(points)
-    return normalize({"seconds": (t - first) / 1e6, **points[t]} for t in sorted(points) if points[t])
-
-
-def parse(raw: bytes, suffix: str) -> list[Data]:
-    if suffix == "csv":
-        reader = csv.DictReader(io.StringIO(raw.decode("utf-8-sig")))
-        if not reader.fieldnames or len(set(reader.fieldnames)) != len(reader.fieldnames):
-            raise ValueError("Invalid CSV header")
-        return normalize(reader)
-    if suffix == "json":
-        rows = json.loads(raw)
-        if not isinstance(rows, list):
-            raise ValueError("Expected an array of samples")
-        return normalize(rows)
-    if suffix not in {"bin", "ulg"}:
-        raise ValueError("Unsupported file type")
-    return binary_rows(raw, suffix)
+        try:
+            async with asyncio.timeout(deadline_seconds):
+                stdout, _ = await process.communicate(raw)
+        finally:
+            if process.returncode is None:
+                try:
+                    process.kill()
+                except ProcessLookupError:
+                    pass
+                await process.wait()
+    if process.returncode == 2:
+        raise ValueError("Invalid telemetry payload")
+    if process.returncode != 0:
+        raise RuntimeError("Telemetry parser process failed")
+    points: list[Data] = json.loads(stdout)
+    return points
 
 
 @router.post("/telemetry", status_code=202)
@@ -188,7 +103,7 @@ async def process_log(session: AsyncSession, row: Record) -> None:
         row.state = "PARSING"
     else:
         raw = await asyncio.to_thread(storage.read, settings.minio_bucket_telemetry, row.data["sha256"])
-        points = await asyncio.to_thread(parse, raw, row.data["format"])
+        points = await parse_isolated(raw, row.data["format"])
         for i in range(0, len(points), 1000):
             await session.execute(
                 text("""INSERT INTO samples(log_id, seconds, values_json)

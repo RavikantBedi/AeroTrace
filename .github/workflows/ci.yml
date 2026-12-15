@@ -40,6 +40,19 @@ jobs:
       - run: npm run lint
       - run: npm run build
 
+  images:
+    name: Release images and packaged parser
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build --target backend -t aerotrace-backend:${{ github.sha }} .
+      - name: Exercise parser from the packaged backend
+        run: |
+          docker run --rm --network none --read-only --tmpfs /tmp:rw,size=32m \
+            --entrypoint /app/.venv/bin/python aerotrace-backend:${{ github.sha }} \
+            -c 'import asyncio; from aerotrace_operations.telemetry import parse_isolated; assert asyncio.run(parse_isolated(b"seconds,battery\n0,12\n1,11", "csv"))[-1]["battery"] == 11'
+      - run: docker build --target web -t aerotrace-web:${{ github.sha }} .
+
   smoke:
     name: Full-stack smoke
     runs-on: ubuntu-latest

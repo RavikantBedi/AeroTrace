@@ -9,7 +9,8 @@ from sqlalchemy import select
 from aerotrace_shared.errors import BadRequestError
 
 from .store import Data, Input, Record, db
-from .telemetry import FIELDS, MAX_ROWS, samples
+from .telemetry import samples
+from .telemetry_parser import FIELDS, MAX_ROWS
 
 
 class MeasurementLimits(Input):

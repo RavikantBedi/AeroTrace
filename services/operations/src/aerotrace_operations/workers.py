@@ -34,11 +34,14 @@ async def step(domain: str) -> bool:
             row.data = {**row.data, "attempts": attempts}
             if attempts >= 3 or (domain == "telemetry" and invalid):
                 row.state = "FAILED"
-                reason = (
-                    "Log format, measurements or timestamps invalid"
-                    if domain == "telemetry"
-                    else "PDF generation failed"
-                )
+                if domain == "report":
+                    reason = "PDF generation failed"
+                elif invalid:
+                    reason = "Log format, measurements or timestamps invalid"
+                elif isinstance(exc, TimeoutError):
+                    reason = "Telemetry parsing exceeded the time limit"
+                else:
+                    reason = "Telemetry processing failed after retry"
                 row.data = {**row.data, "reason": reason}
                 await database.save(session, row, "failed" if domain == "report" else "log.failed", row.actor)
             return False

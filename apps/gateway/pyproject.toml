@@ -1,0 +1,24 @@
+[project]
+name = "aerotrace-gateway"
+version = "0.1.0"
+description = "AeroTrace public API gateway: routing, JWT validation, RBAC, rate limiting, telemetry."
+requires-python = ">=3.12"
+dependencies = [
+  "aerotrace-shared",
+  "aerotrace-events",
+  "fastapi>=0.115",
+  "uvicorn[standard]>=0.32",
+  "httpx>=0.27",
+  "redis>=5.1",
+]
+
+[tool.uv.sources]
+aerotrace-shared = { workspace = true }
+aerotrace-events = { workspace = true }
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/aerotrace_gateway"]

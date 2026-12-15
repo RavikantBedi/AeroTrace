@@ -1,0 +1,14 @@
+backend: aerotrace-backend:review
+web: aerotrace-web:review
+replicas: 2
+environment: production
+mesh: true
+edgeOnly: false
+ports:
+  web: 8080
+  gateway: 8000
+  identity: 8001
+  vehicle: 8002
+  audit: 8003
+  inventory: 8004
+  operations: 8005

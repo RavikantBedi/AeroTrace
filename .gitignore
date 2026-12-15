@@ -1,0 +1,54 @@
+# ---- secrets / environment ----
+.env
+.env.*
+!.env.example
+secrets/
+*.pem
+*.key
+
+# ---- python ----
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
+bandit-report.json
+pip-audit-report.json
+
+# ---- node ----
+node_modules/
+dist/
+dist-ssr/
+.vite/
+*.local
+playwright-report/
+test-results/
+eslintcache
+
+# ---- runtime artifacts ----
+logs/
+tmp/
+artifacts/
+reports/out/
+data/raw/
+data/generated/
+
+# ---- infra state ----
+infrastructure/grafana/data/
+infrastructure/prometheus/data/
+infrastructure/loki/data/
+infrastructure/minio/data/
+infrastructure/postgres/data/
+
+# ---- editors / os ----
+.idea/
+.vscode/
+*.swp
+.DS_Store
+Thumbs.db

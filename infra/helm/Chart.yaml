@@ -1,0 +1,4 @@
+apiVersion: v2
+name: aerotrace
+version: 0.1.0
+description: AeroTrace application tier for pre-provisioned data services

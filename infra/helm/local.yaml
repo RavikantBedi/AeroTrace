@@ -1,0 +1,4 @@
+environment: development
+mesh: false
+edgeOnly: true
+replicas: 1

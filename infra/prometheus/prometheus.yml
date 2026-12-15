@@ -1,0 +1,39 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+scrape_configs:
+  # Host services expose /metrics; Docker Desktop resolves host.docker.internal.
+  - job_name: "aerotrace-gateway"
+    static_configs:
+      - targets: ["host.docker.internal:8000"]
+    metrics_path: /metrics
+
+  - job_name: "aerotrace-identity"
+    static_configs:
+      - targets: ["host.docker.internal:8001"]
+    metrics_path: /metrics
+
+  - job_name: "aerotrace-vehicle"
+    static_configs:
+      - targets: ["host.docker.internal:8002"]
+    metrics_path: /metrics
+
+  - job_name: "aerotrace-audit"
+    static_configs:
+      - targets: ["host.docker.internal:8003"]
+    metrics_path: /metrics
+
+  - job_name: "aerotrace-inventory"
+    static_configs:
+      - targets: ["host.docker.internal:8004"]
+    metrics_path: /metrics
+
+  - job_name: "aerotrace-operations"
+    static_configs:
+      - targets: ["host.docker.internal:8005"]
+
+  # OTLP metrics forwarded by the collector.
+  - job_name: "aerotrace-otel-collector"
+    static_configs:
+      - targets: ["otel-collector:8889"]

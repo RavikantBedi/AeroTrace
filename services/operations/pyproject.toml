@@ -1,0 +1,17 @@
+[project]
+name = "aerotrace-operations"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = [
+  "aerotrace-shared", "aerotrace-events", "uvicorn[standard]", "alembic",
+  "reportlab>=4.3", "minio>=7.2", "pyulog>=1.2", "pymavlink>=2.4.43",
+  "python-multipart", "pgvector>=0.3",
+]
+
+[tool.uv.sources]
+aerotrace-shared = { workspace = true }
+aerotrace-events = { workspace = true }
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"

@@ -1,0 +1,82 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  backend:
+    name: Backend (lint, types, tests, security)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - name: Install workspace
+        run: uv sync --all-packages --frozen
+      - name: Ruff
+        run: uv run ruff check .
+      - name: mypy (strict)
+        run: uv run mypy .
+      - name: Unit and integration tests
+        run: uv run pytest -m "not smoke"
+      - name: Bandit
+        run: uv run bandit -c pyproject.toml -r packages services apps -q
+
+  web:
+    name: Web (type-check, build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm ci
+      - run: npm audit --audit-level=high
+      - run: npm run lint
+      - run: npm run build
+
+  smoke:
+    name: Full-stack smoke
+    runs-on: ubuntu-latest
+    env:
+      AEROTRACE_SMOKE_BASE_URL: http://127.0.0.1:8000
+      OTEL_SDK_DISABLED: "true"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+        with:
+          python-version: "3.12"
+      - run: uv sync --all-packages --frozen
+      - name: Start and migrate development infrastructure
+        run: |
+          pwsh -File scripts/bootstrap.ps1
+          docker compose up -d --wait postgres redis redpanda
+          docker compose exec -T redpanda rpk cluster config set default_topic_partitions 3
+          pwsh -File scripts/migrate.ps1
+      - name: Run smoke tests against all services
+        run: |
+          mkdir -p logs
+          start_service() {
+            uv run --no-sync uvicorn "aerotrace_$1.main:app" --host 127.0.0.1 --port "$2" >"logs/$1.log" 2>&1 &
+          }
+          start_service gateway 8000
+          start_service identity 8001
+          start_service vehicle 8002
+          start_service audit 8003
+          start_service inventory 8004
+          start_service operations 8005
+          for port in {8000..8005}; do
+            curl -fsS --max-time 5 --retry 30 --retry-all-errors --retry-delay 2 "http://127.0.0.1:$port/readyz"
+          done
+          uv run pytest -m smoke --junitxml=logs/smoke.xml
+          uv run python -c 'import sys, xml.etree.ElementTree as ET; root = ET.parse("logs/smoke.xml"); sys.exit(any(root.iter("skipped")))'
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smoke-logs
+          path: logs/

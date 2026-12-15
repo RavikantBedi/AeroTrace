@@ -1,0 +1,169 @@
+﻿@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --background: 215 33% 97%;
+    --foreground: 222 41% 13%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 41% 13%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 41% 13%;
+    --primary: 177 82% 23%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 215 31% 93%;
+    --secondary-foreground: 222 34% 20%;
+    --muted: 215 30% 94%;
+    --muted-foreground: 215 18% 39%;
+    --accent: 172 36% 92%;
+    --accent-foreground: 177 82% 21%;
+    --destructive: 0 71% 40%;
+    --destructive-foreground: 0 0% 100%;
+    --success: 157 40% 90%;
+    --success-foreground: 157 81% 23%;
+    --warning: 42 92% 90%;
+    --warning-foreground: 28 92% 29%;
+    --border: 215 27% 89%;
+    --input: 215 22% 81%;
+    --ring: 177 82% 28%;
+    --sidebar: 221 45% 13%;
+    --sidebar-foreground: 215 29% 87%;
+    --sidebar-border: 217 26% 22%;
+    --sidebar-accent: 216 32% 20%;
+  }
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    min-height: 100vh;
+    font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  }
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: hsl(var(--input)) transparent;
+  }
+  ::selection {
+    background-color: hsl(var(--primary) / 0.18);
+  }
+  :focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  .id-text {
+    @apply font-mono text-xs tracking-tight text-muted-foreground;
+  }
+  .workspace-shell {
+    @apply flex min-h-screen flex-col md:flex-row;
+  }
+  .workspace-sidebar {
+    @apply z-20 flex flex-col bg-sidebar text-sidebar-foreground md:sticky md:top-0 md:h-screen md:w-60 md:shrink-0;
+  }
+  .workspace-brand {
+    @apply flex items-center justify-between px-5 py-4 md:py-6;
+  }
+  .workspace-brand a {
+    @apply flex items-center gap-3 text-lg font-semibold tracking-tight text-white;
+  }
+  .workspace-brand small {
+    @apply block text-[11px] font-normal tracking-normal text-slate-400;
+  }
+  .brand-mark {
+    @apply grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-teal-300/10 text-teal-200;
+  }
+  .workspace-menu {
+    @apply rounded-md p-2 text-white hover:bg-sidebar-accent md:hidden;
+  }
+  .workspace-nav {
+    @apply hidden flex-1 overflow-y-auto px-3 pb-4 md:block;
+    scrollbar-width: thin;
+    scrollbar-color: #43546c transparent;
+  }
+  .workspace-nav.is-open {
+    @apply block;
+  }
+  .workspace-nav-group {
+    @apply mt-4 first:mt-0;
+  }
+  .workspace-nav-group p {
+    @apply mb-1 px-3 text-[10px] font-semibold uppercase tracking-widest text-slate-400;
+  }
+  .workspace-nav-group a {
+    @apply flex min-h-8 items-center gap-2.5 rounded-lg px-3 py-1.5 text-[13px] font-medium hover:bg-sidebar-accent hover:text-white;
+  }
+  .workspace-nav-group a svg {
+    @apply shrink-0;
+  }
+  .workspace-nav-group a[aria-current='page'] {
+    @apply bg-teal-300/15 text-teal-100;
+  }
+  .workspace-account {
+    @apply hidden items-center gap-2 border-t border-sidebar-border px-4 py-3 md:flex;
+  }
+  .workspace-account button {
+    @apply rounded-md p-2 text-slate-300 hover:bg-sidebar-accent hover:text-white;
+  }
+  .workspace-avatar {
+    @apply grid h-8 w-8 shrink-0 place-items-center rounded-full bg-sidebar-accent text-xs font-semibold text-teal-200;
+  }
+  .workspace-bar {
+    @apply flex min-h-[60px] flex-wrap items-center gap-3 border-b bg-card px-4 py-2.5 sm:px-7;
+  }
+  .workspace-breadcrumb {
+    @apply flex flex-wrap items-center gap-2 text-sm text-muted-foreground;
+  }
+  .workspace-breadcrumb strong {
+    @apply font-semibold text-foreground;
+  }
+  .workspace-environment {
+    @apply ml-auto inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-2.5 py-1 text-xs font-medium text-amber-900;
+  }
+  .workspace-environment span {
+    @apply h-1.5 w-1.5 rounded-full bg-amber-600;
+  }
+  .workspace-main {
+    @apply mx-auto max-w-[1680px] p-4 sm:p-7 lg:px-8;
+  }
+  .workspace-main h1 {
+    @apply text-[28px] font-semibold tracking-tight sm:text-[32px];
+  }
+  .page-description {
+    @apply mt-1 text-sm leading-relaxed text-muted-foreground;
+  }
+  .data-table {
+    @apply w-full text-left text-sm;
+  }
+  .data-table :is(th, td) {
+    @apply border-b px-3 py-3;
+  }
+  .data-table th {
+    @apply bg-muted/50 font-medium text-muted-foreground;
+  }
+  .data-table tr:last-child td {
+    @apply border-b-0;
+  }
+  @media (max-width: 639px) {
+    .report-history thead {
+      @apply sr-only;
+    }
+    .report-history tr {
+      @apply grid grid-cols-2 gap-3 border-b p-3 last:border-b-0;
+    }
+    .report-history td {
+      @apply min-w-0 whitespace-normal border-b-0 p-0;
+    }
+    .report-history td:first-child,
+    .report-history td:last-child {
+      @apply col-span-2;
+    }
+    .report-history td[data-label]::before {
+      @apply mb-1 block text-xs text-muted-foreground;
+      content: attr(data-label);
+    }
+  }
+}

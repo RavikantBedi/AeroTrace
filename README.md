@@ -6,6 +6,10 @@ AeroTrace brings vehicle configurations, parts, test campaigns, flight evidence,
 
 > **Engineering pilot. Synthetic data only. Not for flight operations, certification, or safety decisions.** See [current status and open release checks](docs/STATUS.md) before evaluating deployment.
 
+**Project showcase:** [ravikantbedi.github.io/AeroTrace](https://ravikantbedi.github.io/AeroTrace/) · **Source code:** [GitHub repository](https://github.com/RavikantBedi/AeroTrace)
+
+The public showcase is a static project page. The interactive application requires the backend and infrastructure described below; it is not hosted by GitHub Pages.
+
 ## What problem does it solve?
 
 Engineering evidence often lives in separate spreadsheets, logs, documents, and tools. When a test finds a problem, it can take time to establish which aircraft configuration and installed parts were involved, whether a retest fixed the issue, and which evidence supports the decision.
@@ -27,6 +31,19 @@ Review a recorded flight, its measurements, excursions, and linked evidence.
 Generate and retrieve a PDF evidence pack for a selected flight and analysis.
 
 ![AeroTrace flight reports screen](docs/images/flight-reports.png)
+
+<details>
+<summary>More screens: flight review, quality, corrective actions, and mobile reports</summary>
+
+| Flight review | Quality and CAPA |
+|---|---|
+| <img src="docs/images/flight-review-dark.png" alt="Dark flight review screen with telemetry and evidence" width="480"> | <img src="docs/images/quality.png" alt="Issue and corrective action workflow" width="480"> |
+
+| Issues and corrective actions | Mobile report view |
+|---|---|
+| <img src="docs/images/issues-capa.png" alt="Issues and CAPA page" width="480"> | <img src="docs/images/reports-mobile.png" alt="Reports page on a mobile screen" width="240"> |
+
+</details>
 
 ## How the workflow fits together
 

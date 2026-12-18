@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="AeroTrace connects UAV configurations, parts, flight test evidence, quality, and production records in one engineering workspace.">
+    <meta name="theme-color" content="#101a2d">
+    <title>AeroTrace — Engineering digital thread</title>
+    <style>
+      :root { color-scheme: light; --ink: #102039; --muted: #52647b; --teal: #087f78; --line: #d9e2ec; --paper: #f4f7fa; --navy: #101a2d; }
+      * { box-sizing: border-box; }
+      body { margin: 0; color: var(--ink); background: var(--paper); font: 16px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+      a { color: var(--teal); }
+      .wrap { width: min(1120px, calc(100% - 40px)); margin: 0 auto; }
+      header { background: var(--navy); color: white; }
+      nav { min-height: 72px; display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+      .brand { color: white; font-size: 20px; font-weight: 700; text-decoration: none; }
+      nav a:last-child { color: #b8fff2; }
+      .hero { padding: 76px 0 82px; background: linear-gradient(125deg, #101a2d 20%, #123b4a); color: white; }
+      .eyebrow { color: #9be8db; text-transform: uppercase; font-size: 12px; font-weight: 700; letter-spacing: .14em; }
+      h1 { max-width: 780px; margin: 14px 0; font-size: clamp(38px, 6vw, 68px); line-height: 1.05; letter-spacing: -.04em; }
+      .hero p { max-width: 720px; color: #d5e1ec; font-size: 19px; }
+      .actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+      .button { padding: 11px 17px; border: 1px solid #78ded0; border-radius: 8px; background: #087f78; color: white; font-weight: 650; text-decoration: none; }
+      .button.secondary { border-color: #7891a5; background: transparent; }
+      .notice { margin-top: 22px; padding: 12px 15px; border-left: 3px solid #efaa4b; background: #fff7e8; color: #684114; font-size: 14px; }
+      section { padding: 58px 0; }
+      h2 { margin: 0 0 10px; font-size: 30px; letter-spacing: -.025em; }
+      .intro { max-width: 750px; margin: 0 0 24px; color: var(--muted); }
+      .flow { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+      .step, .panel { padding: 18px; border: 1px solid var(--line); border-radius: 12px; background: white; }
+      .step b { display: block; margin-bottom: 4px; }
+      .step span { color: var(--muted); font-size: 14px; }
+      .architecture { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+      .panel h3 { margin: 0 0 8px; font-size: 17px; }
+      .panel p { margin: 0; color: var(--muted); font-size: 14px; }
+      .gallery { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px; }
+      figure { margin: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; background: white; }
+      figure img { display: block; width: 100%; height: auto; }
+      figcaption { padding: 12px 15px; font-size: 14px; font-weight: 650; }
+      .small-gallery { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
+      .small-gallery img { display: block; width: 100%; height: auto; border: 1px solid var(--line); border-radius: 10px; }
+      .stack { color: var(--muted); }
+      footer { padding: 28px 0; background: var(--navy); color: #cfdae5; font-size: 14px; }
+      footer a { color: #9be8db; }
+      @media (max-width: 760px) { .hero { padding: 54px 0; } .flow, .architecture { grid-template-columns: repeat(2, 1fr); } .gallery { grid-template-columns: 1fr; } .small-gallery { grid-template-columns: repeat(2, 1fr); } }
+      @media (max-width: 480px) { .wrap { width: min(100% - 28px, 1120px); } .flow, .architecture, .small-gallery { grid-template-columns: 1fr; } nav { min-height: 62px; } }
+    </style>
+  </head>
+  <body>
+    <header>
+      <nav class="wrap" aria-label="Main navigation">
+        <a class="brand" href="#top">◉ AeroTrace</a>
+        <a href="https://github.com/RavikantBedi/AeroTrace">View source on GitHub →</a>
+      </nav>
+    </header>
+    <main id="top">
+      <div class="hero">
+        <div class="wrap">
+          <div class="eyebrow">UAV engineering workspace</div>
+          <h1>Keep the evidence connected to the aircraft.</h1>
+          <p>AeroTrace brings configurations, installed parts, tests, flight evidence, quality actions, and production records into one traceable engineering workflow.</p>
+          <div class="actions">
+            <a class="button" href="https://github.com/RavikantBedi/AeroTrace">Explore the repository</a>
+            <a class="button secondary" href="https://github.com/RavikantBedi/AeroTrace/blob/main/docs/ENGINEERING.md">Read the guided demo</a>
+          </div>
+          <div class="notice"><strong>Engineering pilot · Synthetic data only.</strong> This showcase is static. It is not the interactive application and must not be used for flight operations, certification, or safety decisions.</div>
+        </div>
+      </div>
+
+      <section class="wrap">
+        <h2>The problem it addresses</h2>
+        <p class="intro">Test evidence, part history, configuration changes, and corrective actions often sit in separate tools. AeroTrace gives engineering teams a connected record so a finding can be reviewed with the configuration and evidence behind it.</p>
+        <div class="flow" aria-label="AeroTrace engineering workflow">
+          <div class="step"><b>1. Define</b><span>Vehicle, configuration, parts, and BOM</span></div>
+          <div class="step"><b>2. Test</b><span>Campaigns, flights, logs, and measurements</span></div>
+          <div class="step"><b>3. Resolve</b><span>Excursions, issues, corrective actions, and retests</span></div>
+          <div class="step"><b>4. Review</b><span>Evidence packs, approvals, and production traceability</span></div>
+        </div>
+      </section>
+
+      <section class="wrap">
+        <h2>How the pieces fit</h2>
+        <p class="intro">The web workspace talks to an API gateway. Domain services own their records and share changes through versioned events, which the audit service records.</p>
+        <div class="architecture">
+          <article class="panel"><h3>People and access</h3><p>React and TypeScript web application, FastAPI gateway, identity service, JWT authentication, and role-based permissions.</p></article>
+          <article class="panel"><h3>Engineering records</h3><p>Vehicle configuration, parts and BOMs, test and flight operations, telemetry analysis, quality workflows, reports, and production history.</p></article>
+          <article class="panel"><h3>Data and operations</h3><p>PostgreSQL per domain, Redpanda events, Redis rate limits, append-only audit records, and OpenTelemetry-based monitoring.</p></article>
+        </div>
+      </section>
+
+      <section class="wrap">
+        <h2>Application screenshots</h2>
+        <p class="intro">Screens below show the local application with synthetic example records.</p>
+        <div class="gallery">
+          <figure><img src="images/flight-review.png" alt="Flight review with measurement cards, a battery signal timeline, and an excursion marker" loading="lazy"><figcaption>Flight review: inspect measurements, excursions, and linked evidence.</figcaption></figure>
+          <figure><img src="images/flight-reports.png" alt="Flight evidence reports page with PDF generation history" loading="lazy"><figcaption>Reports: generate and retrieve a flight evidence pack.</figcaption></figure>
+        </div>
+        <div class="small-gallery" aria-label="More application screens">
+          <img src="images/flight-review-dark.png" alt="Dark themed flight review showing telemetry, ground track, and evidence" loading="lazy">
+          <img src="images/quality.png" alt="Issues and corrective actions with a synthetic voltage excursion" loading="lazy">
+          <img src="images/reports-mobile.png" alt="Mobile layout for the flight reports page" loading="lazy">
+        </div>
+      </section>
+
+      <section class="wrap">
+        <h2>Built with</h2>
+        <p class="stack">React · TypeScript · Vite · FastAPI · PostgreSQL · Redpanda · Redis · Docker · Helm</p>
+        <p class="intro">Want to run the demonstration locally? Start with the <a href="https://github.com/RavikantBedi/AeroTrace#start-a-local-development-environment">quick start</a>, review the <a href="https://github.com/RavikantBedi/AeroTrace/blob/main/docs/ARCHITECTURE.md">architecture</a>, or check the <a href="https://github.com/RavikantBedi/AeroTrace/blob/main/docs/STATUS.md">current implementation status</a>.</p>
+      </section>
+    </main>
+    <footer><div class="wrap">AeroTrace · Engineering pilot · Synthetic data only · <a href="https://github.com/RavikantBedi/AeroTrace">GitHub repository</a></div></footer>
+  </body>
+</html>

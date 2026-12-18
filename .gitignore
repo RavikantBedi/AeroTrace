@@ -35,6 +35,7 @@ eslintcache
 logs/
 tmp/
 artifacts/
+output/
 reports/out/
 data/raw/
 data/generated/
